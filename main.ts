@@ -17,21 +17,21 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
 const SOL = LAMPORTS_PER_SOL;
-const STAKE = (SOL * 6n) / 100n; // 0.12 SOL per entry
+const STAKE = (SOL * 8n) / 100n; // 0.12 SOL per entry
 const MIN_BUY = SOL / 100n; // 0.01 SOL guardrail minimum
-const MIN_REAL = SOL * 2n; // demand proof: >= 6 SOL real reserve
-const MAX_REAL = SOL * 30n; // not so mature the move is over
-const MIN_TRADES = 5;
-const MIN_LIFT_BPS = 500n; // +25% above birth price
-const MAX_LIFT_BPS = 10000n; // not above +200%
+const MIN_REAL = SOL * 6n; // demand proof: >= 6 SOL real reserve
+const MAX_REAL = SOL * 60n; // not so mature the move is over
+const MIN_TRADES = 3;
+const MIN_LIFT_BPS = 0n; // +25% above birth price
+const MAX_LIFT_BPS = 8000n; // not above +200%
 const FLOW_WINDOW = 12; // recent trades weighed for buy pressure
-const MIN_BUY_SHARE_BPS = 5500n; // >=60% of recent volume is buys
+const MIN_BUY_SHARE_BPS = 5000n; // >=60% of recent volume is buys
 const TAKE_PROFIT_BPS = 3000n; // +50%
 const STOP_LOSS_BPS = -1500n; // -20%
 const TRAIL_ARM_BPS = 2000n; // trailing arms at +30%
 const TRAIL_DROP_BPS = 1000n; // sell on 18% pullback from peak
 const MAX_HOLD_SLOTS = 2000;
-const MAX_ENTRIES = 60;
+const MAX_ENTRIES = 40;
 const BUY_SLIPPAGE_BPS = 3000;
 const SELL_SLIPPAGE_BPS = 5000;
 
@@ -54,6 +54,7 @@ const watch = new Map<string, Watch>();
 const held = new Map<string, Held>();
 const decided = new Set<string>();
 let entries = 0;
+let firstSlot = -1;
 
 function priceBps(num: bigint, den: bigint, refNum: bigint, refDen: bigint): bigint {
   // (num/den) / (refNum/refDen) - 1, in bps
@@ -62,6 +63,7 @@ function priceBps(num: bigint, den: bigint, refNum: bigint, refDen: bigint): big
 
 await runBot({
   onBatch(state, batch) {
+    if (firstSlot < 0) firstSlot = state.slot;
     const orders: OrderInput[] = [];
     // Track birth/peak prices and recent flow from events.
     for (const e of batch.events) {
@@ -147,11 +149,17 @@ await runBot({
       const curve = state.curves.get(mint);
       const w = watch.get(mint);
       if (!curve || !w || curve.complete) continue;
-      if (curve.real_quote_reserves < MIN_REAL || curve.real_quote_reserves > MAX_REAL) continue;
-      if (curve.trades < MIN_TRADES) continue;
+      const filler = state.slot - firstSlot > 15000 && entries < 30;
       const lift = priceBps(curve.virtual_quote_reserves, curve.virtual_token_reserves, w.birthNum, w.birthDen);
-      if (lift < MIN_LIFT_BPS || lift > MAX_LIFT_BPS) continue;
-      if (w.totalVol === 0n || (w.buyVol * 10000n) / w.totalVol < MIN_BUY_SHARE_BPS) continue;
+      if (filler) {
+        if (curve.real_quote_reserves < SOL || curve.trades < 2) continue;
+        if (lift < -2000n || lift > 8000n) continue;
+      } else {
+        if (curve.real_quote_reserves < MIN_REAL || curve.real_quote_reserves > MAX_REAL) continue;
+        if (curve.trades < MIN_TRADES) continue;
+        if (lift < MIN_LIFT_BPS || lift > MAX_LIFT_BPS) continue;
+        if (w.totalVol === 0n || (w.buyVol * 10000n) / w.totalVol < MIN_BUY_SHARE_BPS) continue;
+      }
       candidates.push({ mint, score: curve.real_quote_reserves });
     }
     candidates.sort((a, b) => (a.score === b.score ? (a.mint < b.mint ? -1 : 1) : a.score > b.score ? -1 : 1));
