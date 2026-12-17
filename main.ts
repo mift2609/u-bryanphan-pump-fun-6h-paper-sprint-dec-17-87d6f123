@@ -17,7 +17,7 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
 const SOL = LAMPORTS_PER_SOL;
-const STAKE = (SOL * 6n) / 100n; // 0.12 SOL per entry
+const STAKE = (SOL * 12n) / 100n; // 0.12 SOL per entry
 const MIN_BUY = SOL / 100n; // 0.01 SOL guardrail minimum
 const MIN_REAL = SOL * 6n; // demand proof: >= 6 SOL real reserve
 const MAX_REAL = SOL * 60n; // not so mature the move is over
