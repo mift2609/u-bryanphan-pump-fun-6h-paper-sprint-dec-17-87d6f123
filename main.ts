@@ -17,21 +17,21 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
 const SOL = LAMPORTS_PER_SOL;
-const STAKE = (SOL * 12n) / 100n; // 0.12 SOL per entry
+const STAKE = (SOL * 6n) / 100n; // 0.12 SOL per entry
 const MIN_BUY = SOL / 100n; // 0.01 SOL guardrail minimum
-const MIN_REAL = SOL * 6n; // demand proof: >= 6 SOL real reserve
-const MAX_REAL = SOL * 60n; // not so mature the move is over
-const MIN_TRADES = 3;
-const MIN_LIFT_BPS = 0n; // +25% above birth price
-const MAX_LIFT_BPS = 8000n; // not above +200%
+const MIN_REAL = SOL * 2n; // demand proof: >= 6 SOL real reserve
+const MAX_REAL = SOL * 30n; // not so mature the move is over
+const MIN_TRADES = 5;
+const MIN_LIFT_BPS = 500n; // +25% above birth price
+const MAX_LIFT_BPS = 10000n; // not above +200%
 const FLOW_WINDOW = 12; // recent trades weighed for buy pressure
-const MIN_BUY_SHARE_BPS = 5000n; // >=60% of recent volume is buys
+const MIN_BUY_SHARE_BPS = 5500n; // >=60% of recent volume is buys
 const TAKE_PROFIT_BPS = 3000n; // +50%
 const STOP_LOSS_BPS = -1500n; // -20%
 const TRAIL_ARM_BPS = 2000n; // trailing arms at +30%
 const TRAIL_DROP_BPS = 1000n; // sell on 18% pullback from peak
 const MAX_HOLD_SLOTS = 2000;
-const MAX_ENTRIES = 80;
+const MAX_ENTRIES = 60;
 const BUY_SLIPPAGE_BPS = 3000;
 const SELL_SLIPPAGE_BPS = 5000;
 
