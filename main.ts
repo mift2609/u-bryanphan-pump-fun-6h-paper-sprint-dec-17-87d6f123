@@ -31,7 +31,7 @@ const STOP_LOSS_BPS = -1500n; // -20%
 const TRAIL_ARM_BPS = 2000n; // trailing arms at +30%
 const TRAIL_DROP_BPS = 1000n; // sell on 18% pullback from peak
 const MAX_HOLD_SLOTS = 2000;
-const MAX_ENTRIES = 40;
+const MAX_ENTRIES = 80;
 const BUY_SLIPPAGE_BPS = 3000;
 const SELL_SLIPPAGE_BPS = 5000;
 
